@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package users;
+
+// gRPC service tanımı
+service UserService {
+  rpc FindOne (FindUserRequest) returns (UserReply) {};
+}
+
+// istek/yanıt mesajları
+message FindUserRequest {
+  string id = 1;
+}
+
+message UserReply {
+  string id = 1;
+  string email = 2;
+  string firstName = 3;
+  string lastName = 4;
+  string username = 5;
+}

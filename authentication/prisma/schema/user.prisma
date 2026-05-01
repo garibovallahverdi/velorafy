@@ -1,0 +1,259 @@
+model User {
+  id          String     @id @default(uuid())
+  email       String     @unique
+  username    String     @unique
+  firstName   String
+  lastName    String
+  phoneNumber String     @unique
+  role        UserRole   @default(USER)
+  status      UserStatus @default(PENDING_VERIFICATION)
+  userType    UserType   @default(INDIVIDUAL)
+
+  companyName    String?
+  voen           String?
+  taxOffice      String?
+  companyAddress String?
+  companyPhone   String?
+  website        String?
+  contactPerson  String?
+
+  // Email verification
+  emailVerified            Boolean   @default(false)
+  emailVerificationToken   String?
+  emailVerificationExpires DateTime?
+
+  // Password reset
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+
+  // Two-factor authentication
+  twoFactorEnabled          Boolean   @default(false)
+  twoFactorSecret           String?
+  twoFactorBackupCodes      String?
+  twoFactorLoginCode        String?
+  twoFactorLoginCodeExpired DateTime?
+
+  // Security
+  loginAttempts Int       @default(0)
+  lockUntil     DateTime?
+  lastLoginAt   DateTime?
+  lastLoginIp   String?
+
+  // Security preferences
+  emailNotifications Boolean @default(true)
+  securityAlerts     Boolean @default(true)
+  loginNotifications Boolean @default(true)
+  locationAlerts     Boolean @default(true)
+
+  // User preferences
+  preferences Json?
+
+  // Billing preferences
+  billingCustomerId       String?       @unique
+  billingStatus           BillingStatus @default(GOOD_STANDING)
+  billingCurrency         String?       @default("USD")
+  billingPreferences      Json?
+  defaultPaymentMethodId  String?
+  lastSuccessfulPaymentAt DateTime?
+
+  // Admin notes and actions
+  adminNotes        String?
+  suspensionReason  String?
+  suspensionEndDate DateTime?
+
+  // Relations
+  accounts       Account[]
+  devices        Device[]
+  sessions       UserSession[]
+  refreshTokens  RefreshToken[]
+  auditLogs      AuditLog[]
+  videoJobs      VideoJob[]
+  pushTokens     PushToken[]
+  chatSessions   ChatSession[]
+  chatDailyUsage ChatUserDailyUsage[]
+  subscriptions  Subscription[]
+  usageLogs      UsageLog[]
+  quota          Quota?
+  musicJobs      MusicJob[]
+  musicFiles     MusicFile[]
+  payments       Payment[]
+  likedTracks    LikedTrack[]
+  playlists      Playlist[]
+
+  // Stripe customer linkage — created on first checkout.
+  stripeCustomerId String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([username])
+  @@index([status])
+  @@index([role])
+  @@index([userType])
+  @@index([billingStatus])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Account {
+  id                String          @id @default(uuid())
+  userId            String
+  provider          AccountProvider
+  providerAccountId String
+  // LOCAL: accessToken = hashed password
+  accessToken       String?
+  refreshToken      String?
+  expiresAt         DateTime?
+  tokenType         String?
+  scope             String?
+  idToken           String?
+  sessionState      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@map("accounts")
+}
+
+model Device {
+  id              String           @id @default(uuid())
+  userId          String
+  deviceId        String? // (ARTIK unique DEĞİL) Dış sistem ID’si ise opsiyonel tut
+  fingerprintHash String
+  name            String
+  type            DeviceType
+  status          DeviceStatus     @default(ACTIVE)
+  trustLevel      DeviceTrustLevel @default(UNVERIFIED)
+
+  // User Agent and Browser Info
+  userAgent String?
+  os        String?
+  browser   String?
+
+  // Location and Network
+  ipAddress        String?
+  location         String?
+  locationInfo     String?
+  lastLocationInfo String?
+
+  // Fingerprint Data
+  fingerprint           String?
+  fingerprintVersion    Int     @default(1)
+  fingerprintUniqueness Int     @default(0)
+
+  // Activity tracking
+  lastSeenAt      DateTime @default(now())
+  firstSeenAt     DateTime @default(now())
+  loginCount      Int      @default(0)
+  isCurrentDevice Boolean  @default(false)
+
+  // Relations
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions        UserSession[]
+  refreshTokens   RefreshToken[]
+  locationHistory DeviceLocationHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, fingerprintHash], map: "uq_device_user_fphash")
+  @@index([userId])
+  @@index([deviceId]) // unique yerine normal index
+  @@index([fingerprintHash])
+  @@index([trustLevel])
+  @@index([status])
+  @@index([userId, name], map: "idx_device_user_name")
+  @@map("devices")
+}
+
+model DeviceLocationHistory {
+  id                   String             @id @default(uuid())
+  deviceId             String
+  previousLocation     String?
+  newLocation          String
+  previousLocationInfo String? // JSON
+  newLocationInfo      String // JSON
+  ipAddress            String?
+  changeType           LocationChangeType
+  detectedAt           DateTime           @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([detectedAt])
+  @@map("device_location_history")
+}
+
+model UserSession {
+  id           String   @id @default(uuid())
+  userId       String
+  deviceId     String
+  sessionToken String   @unique
+  expiresAt    DateTime
+  ipAddress    String?
+  userAgent    String?
+  location     String?
+  isActive     Boolean  @default(true)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  // Not: active session başına tekil kısıtı için partial index'i migration SQL ile ekleyeceğiz.
+
+  @@index([userId])
+  @@index([deviceId])
+  @@index([sessionToken])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  deviceId  String?
+  ipAddress String?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  // Not: aktif refresh token başına tekil kısıtı için partial index migration SQL ile eklenecek.
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+  @@index([deviceId])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id        String  @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String?
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  userAgent String?
+  location  String?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

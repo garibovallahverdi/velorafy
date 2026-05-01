@@ -1,0 +1,45 @@
+FROM node:20-alpine AS base
+
+# Gerekli sistem kütüphanelerini yükle
+RUN apk add --no-cache \
+  bash \
+  curl \
+  openssl \
+  libstdc++ \
+  libc6-compat \
+  && apk add --no-cache --repository=http://dl-cdn.alpinelinux.org/alpine/v3.16/community libssl1.1 || true
+
+WORKDIR /app
+
+FROM base AS deps
+COPY package*.json ./
+COPY prisma ./prisma/
+RUN npm ci
+
+FROM deps AS build
+COPY nest-cli.json tsconfig*.json ./
+COPY src ./src/
+RUN npx prisma generate --schema=./prisma/schema \
+  && npm run build
+
+FROM base AS runner
+ENV NODE_ENV=production
+
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+
+# Non-root user oluştur ve runtime yazma dizinlerini hazırla
+RUN addgroup -g 1001 -S nodejs \
+  && adduser -S nextjs -u 1001 -G nodejs \
+  && mkdir -p /app/storage/music \
+  && chown -R nextjs:nodejs /app/storage /app/prisma
+
+USER nextjs
+
+EXPOSE 3001
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3001/api/v1/music/health || exit 1
+
+CMD ["sh", "-c", "npx prisma migrate deploy --schema=./prisma/schema && node dist/main.js"]

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mikroservices API Documentation</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; color: white; margin-bottom: 50px; }
+        .header h1 { font-size: 3rem; margin: 0; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header p { font-size: 1.2rem; opacity: 0.9; margin-top: 10px; }
+        .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; margin-bottom: 50px; }
+        .service-card { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .service-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .service-icon { font-size: 3rem; margin-bottom: 15px; }
+        .service-title { font-size: 1.5rem; font-weight: 600; color: #2c3e50; margin-bottom: 10px; }
+        .service-desc { color: #666; margin-bottom: 20px; line-height: 1.6; }
+        .btn { display: inline-block; padding: 12px 25px; background: linear-gradient(45deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+        .endpoints { margin-top: 15px; font-size: 0.9rem; color: #888; background: #f8f9fa; padding: 10px; border-radius: 5px; }
+        .footer-links { background: rgba(255,255,255,0.1); border-radius: 15px; padding: 30px; color: white; }
+        .footer-links h3 { margin-top: 0; }
+        .footer-links ul { list-style: none; padding: 0; }
+        .footer-links li { margin: 10px 0; }
+        .footer-links a { color: white; text-decoration: none; opacity: 0.9; }
+        .footer-links a:hover { opacity: 1; text-decoration: underline; }
+        .status-badge { display: inline-block; padding: 4px 12px; background: #28a745; color: white; border-radius: 15px; font-size: 0.8rem; font-weight: 600; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Auth, Product & Support API Gateway</h1>
+            <p>Modern authentication, catalog ve ödeme mikroservisleri için merkezi yönlendirme ve izleme</p>
+        </div>
+        
+        <div class="services">
+            <div class="service-card">
+                <div class="service-icon">🔐</div>
+                <div class="service-title">Authentication Service <span class="status-badge">ONLINE</span></div>
+                <div class="service-desc">
+                    Complete authentication solution with JWT tokens, 2FA, device management, 
+                    social login integration, and enterprise-grade security features.
+                </div>
+                <a href="/docs/auth/" class="btn">📖 View Auth API Docs</a>
+                <div class="endpoints">
+                    <strong>Base Endpoints:</strong><br>
+                    • /api/v1/auth/* - Authentication & authorization<br>
+                    • Real-time rate limiting and security monitoring
+                </div>
+            </div>
+           
+        </div>
+        
+        <div class="footer-links">
+            <h3>🔗 System Resources & Monitoring</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div>
+                    <h4>Health & Status</h4>
+                    <ul>
+                        <li><a href="/health">🏥 System Health Check</a></li>
+                        <li><a href="/nginx-status">📊 Load Balancer Status</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Development Tools</h4>
+                    <ul>
+                        <li><a href="http://localhost:8081" target="_blank">🗄️ Redis Management UI</a></li>
+                        <li><a href="http://localhost:9113/metrics" target="_blank">📈 Nginx Metrics</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Quick Access</h4>
+                    <ul>
+                        <li><a href="/docs/auth/">Auth Service Docs</a></li>
+                        <li><a href="/docs/product/">Product Service Docs</a></li>
+                        <li><a href="/docs/payments/">Payments Service Docs</a></li>
+                        <li><a href="/api/v1/products">Products API (Public)</a></li>
+                        <li><a href="/api/v1/payments/plans">Payments Plans API</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr style="margin: 20px 0; border: none; height: 1px; background: rgba(255,255,255,0.2);">
+            <p style="text-align: center; opacity: 0.8; margin: 0;">
+                <strong>API Gateway v2.0</strong> | Load Balanced | Auto-Scaling | High Availability
+            </p>
+        </div>
+    </div>
+</body>
+</html>

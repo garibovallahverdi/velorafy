@@ -1,0 +1,72 @@
+enum ChatRole {
+  user
+  assistant
+}
+
+enum ChatAttachmentType {
+  image
+}
+
+model ChatSession {
+  id           String   @id @default(uuid())
+  userId       String
+  title        String   @default("New chat")
+  messageCount Int      @default(0)
+  imageCount   Int      @default(0)
+  tokensApprox Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id           String   @id @default(uuid())
+  sessionId    String
+  role         ChatRole
+  content      String   @db.Text
+  tokensApprox Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  session     ChatSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  attachments ChatAttachment[]
+
+  @@index([sessionId, createdAt])
+  @@map("chat_messages")
+}
+
+model ChatAttachment {
+  id          String             @id @default(uuid())
+  messageId   String
+  type        ChatAttachmentType
+  storagePath String             @db.Text
+  mimeType    String?
+  sizeBytes   Int?
+  createdAt   DateTime           @default(now())
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("chat_attachments")
+}
+
+model ChatUserDailyUsage {
+  id           String   @id @default(uuid())
+  userId       String
+  date         DateTime
+  tokensApprox Int      @default(0)
+  images       Int      @default(0)
+  messages     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date], map: "uq_chat_usage_user_date")
+  @@index([userId, date])
+  @@map("chat_user_daily_usage")
+}

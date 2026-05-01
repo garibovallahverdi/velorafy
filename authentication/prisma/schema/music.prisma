@@ -1,0 +1,106 @@
+enum MusicJobStatus {
+  queued
+  processing
+  completed
+  failed
+}
+
+model MusicJob {
+  id             String         @id @default(uuid())
+  userId         String
+  prompt         String         @db.Text
+  style          String?
+  model          String?
+  taskId         String?        @unique
+  status         MusicJobStatus @default(queued)
+  requestPayload Json?
+  resultPayload  Json?
+  errorMessage   String?        @db.Text
+  completedAt    DateTime?
+  coverUrl       String?        @db.Text
+  coverPrompt    String?        @db.Text
+  coverStatus    String?        @db.VarChar(20)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files         MusicFile[]
+  likedBy       LikedTrack[]
+  playlistItems PlaylistItem[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([taskId])
+  @@map("music_jobs")
+}
+
+model MusicFile {
+  id             String   @id @default(uuid())
+  jobId          String
+  userId         String
+  supabaseBucket String
+  supabasePath   String   @db.Text
+  publicUrl      String?  @db.Text
+  mimeType       String?
+  sizeBytes      Int?
+  sourceUrl      String?  @db.Text
+  createdAt      DateTime @default(now())
+
+  job  MusicJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([userId, createdAt])
+  @@map("music_files")
+}
+
+// User favourites — single row per (user, track).  Composite unique avoids
+// the need for a separate toggle endpoint roundtrip.
+model LikedTrack {
+  id        String   @id @default(uuid())
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  MusicJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([userId, createdAt])
+  @@index([jobId])
+  @@map("liked_tracks")
+}
+
+// User-defined playlists.  An item is a (playlist, job) tuple — no audio is
+// duplicated; we just point at the existing MusicJob row.
+model Playlist {
+  id          String         @id @default(uuid())
+  userId      String
+  name        String         @db.VarChar(120)
+  description String?        @db.Text
+  coverColor  String?        @db.VarChar(16)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items PlaylistItem[]
+
+  @@index([userId, createdAt])
+  @@map("playlists")
+}
+
+model PlaylistItem {
+  id         String   @id @default(uuid())
+  playlistId String
+  jobId      String
+  position   Int      @default(0)
+  addedAt    DateTime @default(now())
+
+  playlist Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  job      MusicJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, jobId])
+  @@index([playlistId, position])
+  @@index([jobId])
+  @@map("playlist_items")
+}

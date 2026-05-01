@@ -1,0 +1,3651 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/categories": {
+      "post": {
+        "operationId": "CategoriesController_create",
+        "summary": "Yeni kategori oluştur",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kategori başarıyla oluşturuldu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz veri"
+          },
+          "409": {
+            "description": "Slug zaten kullanılmaktadır"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "CategoriesController_findAll",
+        "summary": "Kategorileri listele",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Arama terimi",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "example": "elektronik",
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentId",
+            "required": false,
+            "in": "query",
+            "description": "Üst kategori ID (null string için ana kategoriler)",
+            "schema": {
+              "example": "uuid-string-here",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Kategori tipi",
+            "schema": {
+              "enum": [
+                "PRODUCT",
+                "SERVICE",
+                "JOB",
+                "REAL_ESTATE",
+                "VEHICLE",
+                "MIXED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Aktif durumu filtresi",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isVisible",
+            "required": false,
+            "in": "query",
+            "description": "Görünür durumu filtresi",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Hiyerarşi seviyesi (0=ana kategori)",
+            "schema": {
+              "minimum": 0,
+              "maximum": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "mainCategoryId",
+            "required": false,
+            "in": "query",
+            "description": "Ana kategori ID filtresi",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasAttributes",
+            "required": false,
+            "in": "query",
+            "description": "Niteliği olan kategoriler",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "hasTemplates",
+            "required": false,
+            "in": "query",
+            "description": "Şablonu olan kategoriler",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa numarası",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sayfa boyutu",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Sıralama alanı",
+            "schema": {
+              "default": "sortOrder",
+              "enum": [
+                "name",
+                "sortOrder",
+                "createdAt",
+                "updatedAt",
+                "level",
+                "totalViews",
+                "listingCount",
+                "activeListingCount"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sıralama yönü",
+            "schema": {
+              "default": "asc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeChildren",
+            "required": false,
+            "in": "query",
+            "description": "Alt kategorileri dahil et",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeAttributes",
+            "required": false,
+            "in": "query",
+            "description": "Nitelikleri dahil et",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeTemplates",
+            "required": false,
+            "in": "query",
+            "description": "Şablonları dahil et",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeAnalytics",
+            "required": false,
+            "in": "query",
+            "description": "Analitikleri dahil et",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeStats",
+            "required": false,
+            "in": "query",
+            "description": "İstatistikleri dahil et",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori listesi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CategoryResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "page": {
+                          "type": "number"
+                        },
+                        "limit": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/tree": {
+      "get": {
+        "operationId": "CategoriesController_getTree",
+        "summary": "Kategori ağacını getir",
+        "parameters": [
+          {
+            "name": "maxDepth",
+            "required": false,
+            "in": "query",
+            "description": "Maksimum derinlik (0-10)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hiyerarşik kategori ağacı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/popular": {
+      "get": {
+        "operationId": "CategoriesController_getPopular",
+        "summary": "Popüler kategorileri getir",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "description": "Zaman periyodu",
+            "schema": {
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sonuç sayısı limiti (1-100)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Popüler kategoriler"
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/trending": {
+      "get": {
+        "operationId": "CategoriesController_getTrending",
+        "summary": "Trend kategorileri getir",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Sonuç sayısı limiti (1-100)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trend kategoriler"
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/search": {
+      "get": {
+        "operationId": "CategoriesController_search",
+        "summary": "Kategori ara",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Arama terimi (minimum 2 karakter)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Kategori tipi filtresi",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentId",
+            "required": false,
+            "in": "query",
+            "description": "Üst kategori filtresi",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/{id}": {
+      "get": {
+        "operationId": "CategoriesController_findOne",
+        "summary": "Kategori detayını getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeChildren",
+            "required": false,
+            "in": "query",
+            "description": "Alt kategorileri dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeAttributes",
+            "required": false,
+            "in": "query",
+            "description": "Nitelikleri dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeTemplates",
+            "required": false,
+            "in": "query",
+            "description": "Şablonları dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeAnalytics",
+            "required": false,
+            "in": "query",
+            "description": "Analitikleri dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori detayı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kategori bulunamadı"
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "patch": {
+        "operationId": "CategoriesController_update",
+        "summary": "Kategori güncelle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kategori başarıyla güncellendi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz veri"
+          },
+          "404": {
+            "description": "Kategori bulunamadı"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "CategoriesController_remove",
+        "summary": "Kategori sil",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Kategori başarıyla silindi"
+          },
+          "400": {
+            "description": "Alt kategorileri veya aktif ilanları olan kategori silinemez"
+          },
+          "404": {
+            "description": "Kategori bulunamadı"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/{id}/children": {
+      "get": {
+        "operationId": "CategoriesController_getChildren",
+        "summary": "Alt kategorileri getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Üst kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alt kategoriler",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/{id}/path": {
+      "get": {
+        "operationId": "CategoriesController_getPath",
+        "summary": "Kategori yolunu getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ana kategoriden başlayarak kategori yolu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "parentId": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/{id}/move": {
+      "post": {
+        "operationId": "CategoriesController_moveCategory",
+        "summary": "Kategori taşı",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Taşınacak kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kategori başarıyla taşındı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Döngüsel referans oluşturulamaz"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/{id}/attributes": {
+      "get": {
+        "operationId": "CategoriesController_getAttributes",
+        "summary": "Kategori niteliklerini getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori nitelikleri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "TEXT",
+                          "NUMBER",
+                          "SELECT",
+                          "MULTI_SELECT",
+                          "BOOLEAN",
+                          "DATE",
+                          "RANGE",
+                          "COLOR",
+                          "FILE",
+                          "URL"
+                        ]
+                      },
+                      "isRequired": {
+                        "type": "boolean"
+                      },
+                      "isFilterable": {
+                        "type": "boolean"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "isActive": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "post": {
+        "operationId": "CategoriesController_createAttribute",
+        "summary": "Kategori niteliği ekle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryAttributeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Nitelik başarıyla eklendi"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/{id}/templates": {
+      "get": {
+        "operationId": "CategoriesController_getTemplates",
+        "summary": "Kategori şablonlarını getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori şablonları",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "isDefault": {
+                        "type": "boolean"
+                      },
+                      "template": {
+                        "type": "object"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "post": {
+        "operationId": "CategoriesController_createTemplate",
+        "summary": "Kategori şablonu ekle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Şablon başarıyla eklendi"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/{id}/analytics": {
+      "get": {
+        "operationId": "CategoriesController_getAnalytics",
+        "summary": "Kategori analitiklerini getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "description": "Başlangıç tarihi (YYYY-MM-DD)",
+            "schema": {
+              "example": "2024-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "description": "Bitiş tarihi (YYYY-MM-DD)",
+            "schema": {
+              "example": "2024-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori analitik verileri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "categoryId": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "views": {
+                        "type": "number"
+                      },
+                      "uniqueViews": {
+                        "type": "number"
+                      },
+                      "newListings": {
+                        "type": "number"
+                      },
+                      "activeListings": {
+                        "type": "number"
+                      },
+                      "searches": {
+                        "type": "number"
+                      },
+                      "avgPrice": {
+                        "type": "number",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "post": {
+        "operationId": "CategoriesController_updateAnalytics",
+        "summary": "Kategori analitik verisi güncelle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryAnalyticsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Analitik verisi güncellendi"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/bulk-operations": {
+      "post": {
+        "operationId": "CategoriesController_bulkOperations",
+        "summary": "Toplu kategori işlemleri",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkOperationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Toplu işlem sonuçları",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "number",
+                      "description": "Başarılı işlem sayısı"
+                    },
+                    "failed": {
+                      "type": "number",
+                      "description": "Başarısız işlem sayısı"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Hata mesajları"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/import": {
+      "post": {
+        "operationId": "CategoriesController_importCategories",
+        "summary": "Kategori import et",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "description": "Import edilecek kategori verileri",
+                    "items": {
+                      "$ref": "#/components/schemas/CreateCategoryDto"
+                    }
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "skipDuplicates": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "validateOnly": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "createAttributes": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "createTemplates": {
+                        "type": "boolean",
+                        "default": false
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import işlemi başlatıldı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "jobId": {
+                      "type": "string"
+                    },
+                    "totalRecords": {
+                      "type": "number"
+                    },
+                    "estimatedTime": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/export": {
+      "get": {
+        "operationId": "CategoriesController_exportCategories",
+        "summary": "Kategori export et",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Export formatı",
+            "schema": {
+              "enum": [
+                "json",
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeAttributes",
+            "required": false,
+            "in": "query",
+            "description": "Nitelikleri dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeTemplates",
+            "required": false,
+            "in": "query",
+            "description": "Şablonları dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeAnalytics",
+            "required": false,
+            "in": "query",
+            "description": "Analitikleri dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export dosyası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "jobId": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "downloadUrl": {
+                      "type": "string"
+                    },
+                    "estimatedTime": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/statistics": {
+      "get": {
+        "operationId": "CategoriesController_getStatistics",
+        "summary": "Kategori istatistikleri",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Genel kategori istatistikleri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalCategories": {
+                      "type": "number"
+                    },
+                    "activeCategories": {
+                      "type": "number"
+                    },
+                    "categoriesByType": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "categoriesByLevel": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "totalAttributes": {
+                      "type": "number"
+                    },
+                    "totalTemplates": {
+                      "type": "number"
+                    },
+                    "avgAttributesPerCategory": {
+                      "type": "number"
+                    },
+                    "mostPopular": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "totalViews": {
+                            "type": "number"
+                          },
+                          "activeListingCount": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "recentlyAdded": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "lastUpdated": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/health-check": {
+      "get": {
+        "operationId": "CategoriesController_healthCheck",
+        "summary": "Kategori sisteminin sağlık kontrolü",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sistem sağlık durumu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "healthy",
+                        "warning",
+                        "error"
+                      ]
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "severity": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "metrics": {
+                      "type": "object",
+                      "properties": {
+                        "orphanedCategories": {
+                          "type": "number"
+                        },
+                        "categoriesWithoutAttributes": {
+                          "type": "number"
+                        },
+                        "inactiveParentCategories": {
+                          "type": "number"
+                        },
+                        "duplicateSlugs": {
+                          "type": "number"
+                        },
+                        "brokenPaths": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/validate-slug": {
+      "post": {
+        "operationId": "CategoriesController_validateSlug",
+        "summary": "Slug benzersizliğini kontrol et",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "description": "Kontrol edilecek slug",
+                    "pattern": "^[a-z0-9-]+",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "excludeId": {
+                    "type": "string",
+                    "description": "Kontrol dışında tutulacak kategori ID",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "slug"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Slug kontrol sonucu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "isAvailable": {
+                      "type": "boolean"
+                    },
+                    "suggestion": {
+                      "type": "string",
+                      "description": "Alternatif slug önerisi",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/categories/validate-hierarchy": {
+      "post": {
+        "operationId": "CategoriesController_validateHierarchy",
+        "summary": "Kategori hiyerarşisini doğrula",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categoryId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "newParentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "categoryId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hiyerarşi doğrulama sonucu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isValid": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/rebuild-paths": {
+      "post": {
+        "operationId": "CategoriesController_rebuildPaths",
+        "summary": "Kategori yollarını yeniden oluştur",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Yol yeniden oluşturma işlemi başlatıldı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "jobId": {
+                      "type": "string"
+                    },
+                    "affectedCategories": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/sync-analytics": {
+      "post": {
+        "operationId": "CategoriesController_syncAnalytics",
+        "summary": "Analitik verilerini senkronize et",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Kaç günlük veri senkronize edilecek (varsayılan: 30)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Analitik senkronizasyon işlemi başlatıldı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "jobId": {
+                      "type": "string"
+                    },
+                    "period": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/admin/cleanup-orphaned": {
+      "post": {
+        "operationId": "CategoriesController_cleanupOrphaned",
+        "summary": "Yetim kategorileri temizle",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "required": false,
+            "in": "query",
+            "description": "Sadece analiz et, silme işlemi yapma",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Temizlik işlemi sonucu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "orphanedCount": {
+                      "type": "number"
+                    },
+                    "cleanedCount": {
+                      "type": "number"
+                    },
+                    "orphanedCategories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "parentId": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/categories/mapping/{platform}": {
+      "get": {
+        "operationId": "CategoriesController_getCategoryMappings",
+        "summary": "Platform kategori eşleştirmelerini getir",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": true,
+            "in": "path",
+            "description": "Platform adı (örn: sahibinden, letgo)",
+            "schema": {
+              "example": "sahibinden",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Platform kategori eşleştirmeleri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "externalId": {
+                        "type": "string"
+                      },
+                      "externalName": {
+                        "type": "string"
+                      },
+                      "internalCategoryId": {
+                        "type": "string"
+                      },
+                      "isActive": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      },
+      "post": {
+        "operationId": "CategoriesController_createCategoryMapping",
+        "summary": "Platform kategori eşleştirmesi ekle",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": true,
+            "in": "path",
+            "description": "Platform adı",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "externalId": {
+                    "type": "string",
+                    "description": "Dış platform kategori ID"
+                  },
+                  "externalName": {
+                    "type": "string",
+                    "description": "Dış platform kategori adı"
+                  },
+                  "internalCategoryId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "İç sistem kategori ID"
+                  }
+                },
+                "required": [
+                  "externalId",
+                  "externalName",
+                  "internalCategoryId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Eşleştirme başarıyla eklendi"
+          }
+        },
+        "tags": [
+          "Categories"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/attributes": {
+      "post": {
+        "operationId": "AttributesController_createAttribute",
+        "summary": "Yeni nitelik oluştur",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttributeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Nitelik başarıyla oluşturuldu"
+          },
+          "400": {
+            "description": "Geçersiz veri"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/attributes/category/{categoryId}": {
+      "get": {
+        "operationId": "AttributesController_getAttributesByCategory",
+        "summary": "Kategori niteliklerini getir",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeInherited",
+            "required": false,
+            "in": "query",
+            "description": "Miras alınan nitelikleri dahil et",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "grouped",
+            "required": false,
+            "in": "query",
+            "description": "Gruplara ayrılmış şekilde getir",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori nitelikleri"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ]
+      }
+    },
+    "/attributes/{id}": {
+      "get": {
+        "operationId": "AttributesController_getAttribute",
+        "summary": "Nitelik detayını getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Nitelik ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nitelik detayı"
+          },
+          "404": {
+            "description": "Nitelik bulunamadı"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ]
+      },
+      "patch": {
+        "operationId": "AttributesController_updateAttribute",
+        "summary": "Nitelik güncelle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Nitelik ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAttributeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nitelik başarıyla güncellendi"
+          },
+          "404": {
+            "description": "Nitelik bulunamadı"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "AttributesController_deleteAttribute",
+        "summary": "Nitelik sil",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Nitelik ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Nitelik başarıyla silindi"
+          },
+          "404": {
+            "description": "Nitelik bulunamadı"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/attributes/{id}/options": {
+      "post": {
+        "operationId": "AttributesController_createAttributeOption",
+        "summary": "Nitelik seçeneği ekle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Nitelik ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttributeOptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Seçenek başarıyla eklendi"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "AttributesController_getAttributeOptions",
+        "summary": "Nitelik seçeneklerini getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Nitelik ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentValue",
+            "required": false,
+            "in": "query",
+            "description": "Üst seçenek değeri (koşullu seçenekler için)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nitelik seçenekleri"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ]
+      }
+    },
+    "/attributes/options/{optionId}": {
+      "patch": {
+        "operationId": "AttributesController_updateAttributeOption",
+        "summary": "Nitelik seçeneği güncelle",
+        "parameters": [
+          {
+            "name": "optionId",
+            "required": true,
+            "in": "path",
+            "description": "Seçenek ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAttributeOptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Seçenek başarıyla güncellendi"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "AttributesController_deleteAttributeOption",
+        "summary": "Nitelik seçeneği sil",
+        "parameters": [
+          {
+            "name": "optionId",
+            "required": true,
+            "in": "path",
+            "description": "Seçenek ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Seçenek başarıyla silindi"
+          }
+        },
+        "tags": [
+          "Attributes"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/attributes/{id}/validate": {
+      "post": {
+        "operationId": "AttributesController_validateAttributeValue",
+        "summary": "Nitelik değerini doğrula",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Nitelik ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Doğrulama sonucu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isValid": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Attributes"
+        ]
+      }
+    },
+    "/analytics/categories/{id}": {
+      "get": {
+        "operationId": "AnalyticsController_getCategoryAnalytics",
+        "summary": "Kategori analitiklerini getir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/analytics/categories/{id}/insights": {
+      "get": {
+        "operationId": "AnalyticsController_getCategoryInsights",
+        "summary": "Kategori performans öngörüleri",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/analytics/top-categories": {
+      "get": {
+        "operationId": "AnalyticsController_getTopCategories",
+        "summary": "En popüler kategorileri getir",
+        "parameters": [
+          {
+            "name": "metric",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "views",
+                "searches"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/analytics/record-view/{categoryId}": {
+      "get": {
+        "operationId": "AnalyticsController_recordView",
+        "summary": "Kategori görüntüleme kaydet",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unique",
+            "required": false,
+            "in": "query",
+            "description": "Benzersiz görüntüleme mi?",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/analytics/record-search/{categoryId}": {
+      "get": {
+        "operationId": "AnalyticsController_recordSearch",
+        "summary": "Kategori arama kaydet",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "description": "Kategori ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/import-export/import": {
+      "post": {
+        "operationId": "ImportExportController_importCategories",
+        "summary": "Kategori import işlemi başlat",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Import/Export"
+        ]
+      }
+    },
+    "/import-export/export": {
+      "post": {
+        "operationId": "ImportExportController_exportCategories",
+        "summary": "Kategori export işlemi başlat",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Import/Export"
+        ]
+      }
+    },
+    "/import-export/jobs/{jobId}": {
+      "get": {
+        "operationId": "ImportExportController_getJobStatus",
+        "summary": "İşlem durumunu kontrol et",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Import/Export"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "summary": "Sistem sağlık durumu kontrolü",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sistem sağlıklı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "info": {
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "object"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up"
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect"
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up"
+                        },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect"
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "summary": "Readiness probe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "summary": "Liveness probe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/monitoring/metrics": {
+      "get": {
+        "operationId": "MonitoringController_getMetrics",
+        "summary": "Sistem metriklerini getir",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sistem metrikleri"
+          }
+        },
+        "tags": [
+          "Monitoring"
+        ]
+      }
+    },
+    "/monitoring/suggestions": {
+      "get": {
+        "operationId": "MonitoringController_getOptimizationSuggestions",
+        "summary": "Optimizasyon önerilerini getir",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Optimizasyon önerileri"
+          }
+        },
+        "tags": [
+          "Monitoring"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Category Service API",
+    "description": "Dinamik kategori yönetimi ve hiyerarşik yapı mikroservisi",
+    "version": "1.0",
+    "contact": {
+
+    }
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "CreateCategoryAttributeOptionDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Seçenek değeri"
+          },
+          "label": {
+            "type": "string",
+            "description": "Seçenek etiketi"
+          },
+          "description": {
+            "type": "string",
+            "description": "Seçenek açıklaması"
+          },
+          "icon": {
+            "type": "string",
+            "description": "Seçenek ikonu"
+          },
+          "color": {
+            "type": "string",
+            "description": "Seçenek rengi"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktif durumu",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama",
+            "default": 0
+          },
+          "parentValue": {
+            "type": "string",
+            "description": "Üst seçeneğe bağlı alt seçenek"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "CreateCategoryAttributeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nitelik adı"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Nitelik slug"
+          },
+          "description": {
+            "type": "string",
+            "description": "Nitelik açıklaması"
+          },
+          "type": {
+            "type": "string",
+            "description": "Nitelik tipi",
+            "enum": [
+              "TEXT",
+              "NUMBER",
+              "SELECT",
+              "MULTI_SELECT",
+              "BOOLEAN",
+              "DATE",
+              "RANGE",
+              "COLOR",
+              "FILE",
+              "URL"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "Zorunlu alan",
+            "default": false
+          },
+          "isFilterable": {
+            "type": "boolean",
+            "description": "Filtrelenebilir",
+            "default": true
+          },
+          "isSearchable": {
+            "type": "boolean",
+            "description": "Aranabilir",
+            "default": false
+          },
+          "showInList": {
+            "type": "boolean",
+            "description": "Listede göster",
+            "default": false
+          },
+          "showInDetail": {
+            "type": "boolean",
+            "description": "Detayda göster",
+            "default": true
+          },
+          "minLength": {
+            "type": "number",
+            "description": "Minimum uzunluk"
+          },
+          "maxLength": {
+            "type": "number",
+            "description": "Maximum uzunluk"
+          },
+          "minValue": {
+            "type": "number",
+            "description": "Minimum değer"
+          },
+          "maxValue": {
+            "type": "number",
+            "description": "Maximum değer"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Regex pattern"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder metin"
+          },
+          "helpText": {
+            "type": "string",
+            "description": "Yardım metni"
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama",
+            "default": 0
+          },
+          "groupName": {
+            "type": "string",
+            "description": "Grup adı"
+          },
+          "options": {
+            "description": "Nitelik seçenekleri",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryAttributeOptionDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "type"
+        ]
+      },
+      "CreateCategoryTemplateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Şablon adı"
+          },
+          "description": {
+            "type": "string",
+            "description": "Şablon açıklaması"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Varsayılan şablon",
+            "default": false
+          },
+          "template": {
+            "type": "object",
+            "description": "Şablon verisi (JSON format)"
+          }
+        },
+        "required": [
+          "name",
+          "template"
+        ]
+      },
+      "CreateCategoryRestrictionDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Kısıtlama tipi"
+          },
+          "rule": {
+            "type": "object",
+            "description": "Kısıtlama kuralları (JSON format)"
+          },
+          "message": {
+            "type": "string",
+            "description": "Kullanıcıya gösterilecek mesaj"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktif durumu",
+            "default": true
+          }
+        },
+        "required": [
+          "type",
+          "rule",
+          "message"
+        ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kategori adı",
+            "example": "Elektronik",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug (sadece küçük harf, rakam ve tire)",
+            "example": "elektronik",
+            "pattern": "^[a-z0-9-]+$",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "description": "Kategori açıklaması",
+            "maxLength": 1000
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Üst kategori ID",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "description": "Kategori tipi",
+            "enum": [
+              "PRODUCT",
+              "SERVICE",
+              "JOB",
+              "REAL_ESTATE",
+              "VEHICLE",
+              "MIXED"
+            ],
+            "default": "PRODUCT"
+          },
+          "icon": {
+            "type": "string",
+            "description": "Icon URL veya kod",
+            "maxLength": 200
+          },
+          "image": {
+            "type": "string",
+            "description": "Kategori görseli URL",
+            "maxLength": 500
+          },
+          "color": {
+            "type": "string",
+            "description": "Kategori rengi (hex format)",
+            "example": "#FF5733",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktif durumu",
+            "default": true
+          },
+          "isVisible": {
+            "type": "boolean",
+            "description": "Görünür durumu",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama pozisyonu",
+            "minimum": 0,
+            "maximum": 9999,
+            "default": 0
+          },
+          "requiresApproval": {
+            "type": "boolean",
+            "description": "Onay gerektirir",
+            "default": false
+          },
+          "allowsGuestListing": {
+            "type": "boolean",
+            "description": "Misafir ilan verme izni",
+            "default": false
+          },
+          "hasShipping": {
+            "type": "boolean",
+            "description": "Kargo seçeneği mevcut",
+            "default": false
+          },
+          "hasWarranty": {
+            "type": "boolean",
+            "description": "Garanti seçeneği mevcut",
+            "default": false
+          },
+          "minPrice": {
+            "type": "number",
+            "description": "Minimum fiyat",
+            "minimum": 0,
+            "maximum": 999999999
+          },
+          "maxPrice": {
+            "type": "number",
+            "description": "Maximum fiyat",
+            "minimum": 0,
+            "maximum": 999999999
+          },
+          "metaTitle": {
+            "type": "string",
+            "description": "SEO meta başlık",
+            "maxLength": 60
+          },
+          "metaDescription": {
+            "type": "string",
+            "description": "SEO meta açıklama",
+            "maxLength": 160
+          },
+          "keywords": {
+            "description": "Anahtar kelimeler listesi",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content": {
+            "type": "string",
+            "description": "Kategori içerik metni (HTML destekli)",
+            "maxLength": 10000
+          },
+          "commissionRate": {
+            "type": "number",
+            "description": "Komisyon oranı (% cinsinden)",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "listingFee": {
+            "type": "number",
+            "description": "İlan verme ücreti",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "featuredFee": {
+            "type": "number",
+            "description": "Öne çıkarma ücreti",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "attributes": {
+            "description": "Kategori nitelikleri",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryAttributeDto"
+            }
+          },
+          "templates": {
+            "description": "Kategori şablonları",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryTemplateDto"
+            }
+          },
+          "restrictions": {
+            "description": "Kategori kısıtlamaları",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryRestrictionDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ]
+      },
+      "CategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PRODUCT",
+              "SERVICE",
+              "JOB",
+              "REAL_ESTATE",
+              "VEHICLE",
+              "MIXED"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "listingCount": {
+            "type": "number"
+          },
+          "activeListingCount": {
+            "type": "number"
+          },
+          "totalViews": {
+            "type": "number"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "level",
+          "type",
+          "isActive",
+          "isVisible",
+          "sortOrder",
+          "listingCount",
+          "activeListingCount",
+          "totalViews",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kategori adı",
+            "example": "Elektronik",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug (sadece küçük harf, rakam ve tire)",
+            "example": "elektronik",
+            "pattern": "^[a-z0-9-]+$",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "description": "Kategori açıklaması",
+            "maxLength": 1000
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Üst kategori ID",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "description": "Kategori tipi",
+            "enum": [
+              "PRODUCT",
+              "SERVICE",
+              "JOB",
+              "REAL_ESTATE",
+              "VEHICLE",
+              "MIXED"
+            ],
+            "default": "PRODUCT"
+          },
+          "icon": {
+            "type": "string",
+            "description": "Icon URL veya kod",
+            "maxLength": 200
+          },
+          "image": {
+            "type": "string",
+            "description": "Kategori görseli URL",
+            "maxLength": 500
+          },
+          "color": {
+            "type": "string",
+            "description": "Kategori rengi (hex format)",
+            "example": "#FF5733",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktif durumu",
+            "default": true
+          },
+          "isVisible": {
+            "type": "boolean",
+            "description": "Görünür durumu",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama pozisyonu",
+            "minimum": 0,
+            "maximum": 9999,
+            "default": 0
+          },
+          "requiresApproval": {
+            "type": "boolean",
+            "description": "Onay gerektirir",
+            "default": false
+          },
+          "allowsGuestListing": {
+            "type": "boolean",
+            "description": "Misafir ilan verme izni",
+            "default": false
+          },
+          "hasShipping": {
+            "type": "boolean",
+            "description": "Kargo seçeneği mevcut",
+            "default": false
+          },
+          "hasWarranty": {
+            "type": "boolean",
+            "description": "Garanti seçeneği mevcut",
+            "default": false
+          },
+          "minPrice": {
+            "type": "number",
+            "description": "Minimum fiyat",
+            "minimum": 0,
+            "maximum": 999999999
+          },
+          "maxPrice": {
+            "type": "number",
+            "description": "Maximum fiyat",
+            "minimum": 0,
+            "maximum": 999999999
+          },
+          "metaTitle": {
+            "type": "string",
+            "description": "SEO meta başlık",
+            "maxLength": 60
+          },
+          "metaDescription": {
+            "type": "string",
+            "description": "SEO meta açıklama",
+            "maxLength": 160
+          },
+          "keywords": {
+            "description": "Anahtar kelimeler listesi",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content": {
+            "type": "string",
+            "description": "Kategori içerik metni (HTML destekli)",
+            "maxLength": 10000
+          },
+          "commissionRate": {
+            "type": "number",
+            "description": "Komisyon oranı (% cinsinden)",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "listingFee": {
+            "type": "number",
+            "description": "İlan verme ücreti",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "featuredFee": {
+            "type": "number",
+            "description": "Öne çıkarma ücreti",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "attributes": {
+            "description": "Kategori nitelikleri",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryAttributeDto"
+            }
+          },
+          "templates": {
+            "description": "Kategori şablonları",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryTemplateDto"
+            }
+          },
+          "restrictions": {
+            "description": "Kategori kısıtlamaları",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCategoryRestrictionDto"
+            }
+          }
+        }
+      },
+      "MoveCategoryDto": {
+        "type": "object",
+        "properties": {
+          "newParentId": {
+            "type": "string",
+            "description": "Yeni üst kategori ID (null = ana kategori)"
+          },
+          "newSortOrder": {
+            "type": "number",
+            "description": "Yeni sıralama pozisyonu"
+          }
+        }
+      },
+      "CategoryAnalyticsDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "description": "Kategori ID"
+          },
+          "views": {
+            "type": "number",
+            "description": "Görüntülenme sayısı"
+          },
+          "uniqueViews": {
+            "type": "number",
+            "description": "Benzersiz görüntülenme sayısı"
+          },
+          "newListings": {
+            "type": "number",
+            "description": "Yeni ilan sayısı"
+          },
+          "activeListings": {
+            "type": "number",
+            "description": "Aktif ilan sayısı"
+          },
+          "searches": {
+            "type": "number",
+            "description": "Arama sayısı"
+          },
+          "soldListings": {
+            "type": "number",
+            "description": "Satılan ilan sayısı"
+          }
+        },
+        "required": [
+          "categoryId"
+        ]
+      },
+      "BulkOperationDto": {
+        "type": "object",
+        "properties": {
+          "categoryIds": {
+            "description": "Kategori ID listesi",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operation": {
+            "type": "string",
+            "description": "İşlem tipi",
+            "enum": [
+              "ACTIVATE",
+              "DEACTIVATE",
+              "DELETE",
+              "MOVE",
+              "UPDATE_TYPE"
+            ]
+          },
+          "parameters": {
+            "type": "object",
+            "description": "İşlem parametreleri (JSON)"
+          }
+        },
+        "required": [
+          "categoryIds",
+          "operation"
+        ]
+      },
+      "CreateAttributeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nitelik adı"
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug"
+          },
+          "description": {
+            "type": "string",
+            "description": "Nitelik açıklaması"
+          },
+          "type": {
+            "type": "string",
+            "description": "Nitelik tipi",
+            "enum": [
+              "TEXT",
+              "NUMBER",
+              "SELECT",
+              "MULTI_SELECT",
+              "BOOLEAN",
+              "DATE",
+              "RANGE",
+              "COLOR",
+              "FILE",
+              "URL"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "Zorunlu alan",
+            "default": false
+          },
+          "isFilterable": {
+            "type": "boolean",
+            "description": "Filtrelenebilir",
+            "default": true
+          },
+          "isSearchable": {
+            "type": "boolean",
+            "description": "Aranabilir",
+            "default": false
+          },
+          "showInList": {
+            "type": "boolean",
+            "description": "Liste görünümünde göster",
+            "default": false
+          },
+          "showInDetail": {
+            "type": "boolean",
+            "description": "Detay sayfasında göster",
+            "default": true
+          },
+          "minLength": {
+            "type": "number",
+            "description": "Minimum uzunluk"
+          },
+          "maxLength": {
+            "type": "number",
+            "description": "Maksimum uzunluk"
+          },
+          "minValue": {
+            "type": "number",
+            "description": "Minimum değer"
+          },
+          "maxValue": {
+            "type": "number",
+            "description": "Maksimum değer"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Regex pattern"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder metni"
+          },
+          "helpText": {
+            "type": "string",
+            "description": "Yardım metni"
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama",
+            "default": 0
+          },
+          "groupName": {
+            "type": "string",
+            "description": "Grup adı"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Kategori ID"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "type",
+          "categoryId"
+        ]
+      },
+      "UpdateAttributeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nitelik adı"
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug"
+          },
+          "description": {
+            "type": "string",
+            "description": "Nitelik açıklaması"
+          },
+          "type": {
+            "type": "string",
+            "description": "Nitelik tipi",
+            "enum": [
+              "TEXT",
+              "NUMBER",
+              "SELECT",
+              "MULTI_SELECT",
+              "BOOLEAN",
+              "DATE",
+              "RANGE",
+              "COLOR",
+              "FILE",
+              "URL"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "Zorunlu alan"
+          },
+          "isFilterable": {
+            "type": "boolean",
+            "description": "Filtrelenebilir"
+          },
+          "isSearchable": {
+            "type": "boolean",
+            "description": "Aranabilir"
+          },
+          "showInList": {
+            "type": "boolean",
+            "description": "Liste görünümünde göster"
+          },
+          "showInDetail": {
+            "type": "boolean",
+            "description": "Detay sayfasında göster"
+          },
+          "minLength": {
+            "type": "number",
+            "description": "Minimum uzunluk"
+          },
+          "maxLength": {
+            "type": "number",
+            "description": "Maksimum uzunluk"
+          },
+          "minValue": {
+            "type": "number",
+            "description": "Minimum değer"
+          },
+          "maxValue": {
+            "type": "number",
+            "description": "Maksimum değer"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Regex pattern"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder metni"
+          },
+          "helpText": {
+            "type": "string",
+            "description": "Yardım metni"
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama"
+          },
+          "groupName": {
+            "type": "string",
+            "description": "Grup adı"
+          }
+        }
+      },
+      "CreateAttributeOptionDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Seçenek değeri"
+          },
+          "label": {
+            "type": "string",
+            "description": "Görünen etiket"
+          },
+          "description": {
+            "type": "string",
+            "description": "Açıklama"
+          },
+          "icon": {
+            "type": "string",
+            "description": "İkon"
+          },
+          "color": {
+            "type": "string",
+            "description": "Renk"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktif durumu",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama",
+            "default": 0
+          },
+          "parentValue": {
+            "type": "string",
+            "description": "Üst seçenek değeri"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "UpdateAttributeOptionDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Seçenek değeri"
+          },
+          "label": {
+            "type": "string",
+            "description": "Görünen etiket"
+          },
+          "description": {
+            "type": "string",
+            "description": "Açıklama"
+          },
+          "icon": {
+            "type": "string",
+            "description": "İkon"
+          },
+          "color": {
+            "type": "string",
+            "description": "Renk"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Aktif durumu"
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Sıralama"
+          },
+          "parentValue": {
+            "type": "string",
+            "description": "Üst seçenek değeri"
+          }
+        }
+      }
+    }
+  }
+}

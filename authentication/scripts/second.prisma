@@ -1,0 +1,194 @@
+
+enum PlanTier {
+  free
+  pro
+  plus
+  enterprise
+}
+
+enum BillingPeriod {
+  monthly
+  yearly
+}
+
+enum SubscriptionStatus {
+  active
+  cancelled
+  expired
+  trial
+}
+
+
+
+
+
+model Conversation {
+  id        String       @id @default(uuid())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  title     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@index([userId])
+}
+
+model Message {
+  id                String          @id @default(uuid())
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId    String
+  role              String
+  content           String       @db.Text
+  model             String?
+  tokensUsed        Int          @default(0)
+  messagesMetadata  Json?
+  createdAt         DateTime     @default(now())
+
+  @@index([conversationId])
+}
+
+// ========= Billing Models =========
+
+model Plan {
+  id                 String        @id @default(uuid())
+  name               String
+  tier               PlanTier   @unique
+  description        String?    @db.Text
+  monthlyPrice       Float      @default(0)
+  yearlyPrice        Float      @default(0)
+  chatTokensLimit    Int?
+  videoMinutesLimit  Int?
+  ttsCharactersLimit Int?
+  sttMinutesLimit    Int?
+  features           Json?
+  isActive           Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  subscriptions      Subscription[]
+}
+
+model Subscription {
+  id                 String                 @id @default(uuid())
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             String
+  plan               Plan                @relation(fields: [planId], references: [id], onDelete: Cascade)
+  planId             String
+  billingPeriod      BillingPeriod
+  status             SubscriptionStatus  @default(active)
+  startDate          DateTime
+  endDate            DateTime
+  cancelledAt        DateTime?
+  lastPaymentDate    DateTime?
+  nextPaymentDate    DateTime?
+  paymentProviderId  String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  usageLogs          UsageLog[]
+  quota              Quota?
+
+  @@index([userId])
+  @@index([planId])
+}
+
+model UsageLog {
+  id              String        @id @default(uuid())
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscriptionId  String
+  serviceType     String
+  tokensUsed      Int        @default(0)
+  minutesUsed     Float      @default(0)
+  charactersUsed  Int        @default(0)
+  metaData        Json?
+  createdAt       DateTime   @default(now()) @db.Timestamp(6)
+
+  @@index([userId])
+  @@index([subscriptionId])
+}
+
+model Quota {
+  id               String          @id @default(uuid())
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String          @unique
+  subscription     Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscriptionId   String          @unique
+  chatTokensUsed   Int          @default(0)
+  videoMinutesUsed Float        @default(0)
+  ttsCharactersUsed Int         @default(0)
+  sttMinutesUsed   Float        @default(0)
+  periodStart      DateTime
+  periodEnd        DateTime
+  updatedAt        DateTime     @updatedAt
+
+  @@index([subscriptionId])
+}
+
+
+
+model ApiKey {
+  id         String      @id @default(uuid())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  name       String
+  key        String   @unique
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+// ========= AI Job Models =========
+
+model TtsJob {
+  id               String      @id @default(uuid())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String
+  text             String   @db.Text
+  voice            String   @default("default")
+  charactersCount  Int      @default(0)
+  audioUrl         String?
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+  @@map("tts_jobs")
+}
+
+model SttJob {
+  id               String      @id @default(uuid())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String
+  audioUrl         String
+  durationMinutes  Float    @default(0)
+  transcription    String?  @db.Text
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+  @@map("stt_jobs")
+}
+
+model VideoJob {
+  id               String      @id @default(uuid())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String
+  prompt           String   @db.Text
+  style            String?
+  durationSeconds  Int      @default(10)
+  resolution       String   @default("1080p")
+  status           String   @default("queued")
+  videoUrl         String?
+  thumbnailUrl     String?
+  model            String   @default("kling-v1")
+  klingTaskId      String?
+  errorMessage     String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  completedAt      DateTime?
+
+  @@index([userId])
+  @@index([klingTaskId])
+  @@index([status])
+}

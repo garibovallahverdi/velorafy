@@ -1,0 +1,56 @@
+enum VideoJobStatus {
+  queued
+  processing
+  completed
+  failed
+  cancelled
+}
+
+model VideoJob {
+  id                 String         @id @default(uuid())
+  userId             String
+  type               String         @default("text2video") // "text2video" | "image2video"
+  prompt             String         @db.Text
+  imageUrl           String? // image2video için kaynak resim URL
+  style              String?
+  durationSeconds    Int            @default(10)
+  resolution         String         @default("720p") // 360p, 720p, 1080p
+  aspectRatio        String         @default("16:9") // 16:9 (yatay), 9:16 (reels), 1:1 (kare)
+  status             VideoJobStatus @default(queued)
+  videoUrl           String?
+  videoStoragePath   String?
+  videoMimeType      String?
+  thumbnailUrl       String?
+  model              String         @default("kling-v1")
+  klingTaskId        String?
+  errorMessage       String?        @db.Text
+  notificationSentAt DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  completedAt        DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([klingTaskId])
+  @@map("video_jobs")
+}
+
+model PushToken {
+  id         String    @id @default(uuid())
+  userId     String
+  token      String    @unique
+  platform   String?
+  deviceId   String?
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@map("push_tokens")
+}

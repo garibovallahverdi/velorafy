@@ -1,0 +1,152 @@
+// Billing: Plan, Subscription, Quota, UsageLog
+
+enum PlanTier {
+  free
+  lite
+  pro
+  plus
+  enterprise
+}
+
+enum BillingPeriod {
+  monthly
+  yearly
+}
+
+enum SubscriptionStatus {
+  active
+  cancelled
+  expired
+  trial
+}
+
+model Plan {
+  id                    String         @id @default(uuid())
+  name                  String
+  tier                  PlanTier       @unique
+  description           String?        @db.Text
+  monthlyPrice          Float          @default(0)
+  yearlyPrice           Float          @default(0)
+  chatTokensLimit       Int? // aylık chat token limiti (null = sınırsız)
+  videoMinutesLimit     Int? // aylık video dakika limiti (null = sınırsız)
+  ttsCharactersLimit    Int?
+  sttMinutesLimit       Int?
+  musicGenerationsLimit Int?
+  features              Json?
+  isActive              Boolean        @default(true)
+  // Stripe ids — populated lazily by StripeService.ensureSeed() on boot.
+  stripeProductId       String?
+  stripePriceMonthlyId  String?
+  stripePriceYearlyId   String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  subscriptions         Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id                     String             @id @default(uuid())
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                 String
+  plan                   Plan               @relation(fields: [planId], references: [id], onDelete: Cascade)
+  planId                 String
+  billingPeriod          BillingPeriod
+  status                 SubscriptionStatus @default(active)
+  startDate              DateTime
+  endDate                DateTime
+  cancelledAt            DateTime?
+  lastPaymentDate        DateTime?
+  nextPaymentDate        DateTime?
+  paymentProviderId      String?
+  // Stripe linkage — null for legacy free-tier rows seeded before Stripe.
+  stripeSubscriptionId   String?            @unique
+  stripeCustomerId       String?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  usageLogs              UsageLog[]
+  quota                  Quota?
+  payments               Payment[]
+
+  @@index([userId])
+  @@index([planId])
+  @@index([status])
+  @@index([stripeCustomerId])
+  @@map("subscriptions")
+}
+
+enum PaymentStatus {
+  succeeded
+  failed
+  pending
+  refunded
+}
+
+model Payment {
+  id                  String         @id @default(uuid())
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              String
+  subscription        Subscription?  @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  subscriptionId      String?
+  // Stripe identifiers — invoice OR paymentIntent depending on event.
+  stripeInvoiceId     String?        @unique
+  stripePaymentIntent String?
+  stripeCustomerId    String?
+  amountCents         Int            @default(0)
+  currency            String         @default("usd") @db.VarChar(8)
+  status              PaymentStatus  @default(pending)
+  description         String?        @db.Text
+  receiptUrl          String?        @db.Text
+  paidAt              DateTime?
+  failureReason       String?        @db.Text
+  rawEvent            Json?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([subscriptionId])
+  @@index([status])
+  @@map("payments")
+}
+
+model UsageLog {
+  id              String       @id @default(uuid())
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscriptionId  String
+  serviceType     String // "chat" | "video" | "tts" | "stt"
+  tokensUsed      Int          @default(0)
+  minutesUsed     Float        @default(0)
+  charactersUsed  Int          @default(0)
+  generationsUsed Int          @default(0)
+  metaData        Json?
+  createdAt       DateTime     @default(now()) @db.Timestamp(6)
+
+  @@index([userId])
+  @@index([subscriptionId])
+  @@index([serviceType])
+  @@map("usage_logs")
+}
+
+model Quota {
+  id                   String       @id @default(uuid())
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId               String       @unique
+  subscription         Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscriptionId       String       @unique
+  chatTokensUsed       Int          @default(0)
+  videoMinutesUsed     Float        @default(0)
+  ttsCharactersUsed    Int          @default(0)
+  sttMinutesUsed       Float        @default(0)
+  musicGenerationsUsed Int          @default(0)
+  periodStart          DateTime
+  periodEnd            DateTime
+  updatedAt            DateTime     @updatedAt
+
+  @@index([subscriptionId])
+  @@map("quotas")
+}

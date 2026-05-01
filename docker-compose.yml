@@ -1,0 +1,130 @@
+networks:
+  microservices_network:
+    name: microservices_network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+
+configs:
+  pgadmin-servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "Local Postgres",
+            "Group": "Servers",
+            "Host": "postgres",
+            "Port": 5432,
+            "MaintenanceDB": "${POSTGRES_DB:-ai_music}",
+            "Username": "${POSTGRES_USER:-postgres}",
+            "SSLMode": "prefer",
+            "PassFile": "/config/pgpass"
+          }
+        }
+      }
+  pgadmin-pgpass:
+    content: |
+      postgres:5432:*:${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ai_music}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-ai_music}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      microservices_network:
+        ipv4_address: 172.30.0.21
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ai-pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@local.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin123}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+    configs:
+      - source: pgadmin-pgpass
+        target: /config/pgpass
+        uid: "5050"
+        gid: "5050"
+        mode: 0400
+      - source: pgadmin-servers
+        target: /pgadmin4/servers.json
+        mode: 0444
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      microservices_network:
+        ipv4_address: 172.30.0.50
+    restart: unless-stopped
+
+  ai-service:
+    build:
+      context: ./authentication
+      dockerfile: dockerfile
+    container_name: ai-service
+    ports:
+      - "3001:3001"
+      - "50051:50051"
+      - "5555:5555"
+    env_file:
+      - ./authentication/.env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/ai_music?schema=public}
+      NODE_ENV: ${NODE_ENV:-development}
+      HOST: "0.0.0.0"
+      PORT: "3001"
+    volumes:
+      - ./uploads/auth:/app/uploads
+      - auth_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      microservices_network:
+        ipv4_address: 172.30.0.11
+    restart: unless-stopped
+
+  nginx-ai-gateway:
+    image: nginx:alpine
+    container_name: nginx-ai-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./uploads:/app/uploads:ro
+      - nginx_logs:/var/log/nginx
+      - ./api-docs.html:/usr/share/nginx/html/api-docs.html:ro
+    depends_on:
+      - ai-service
+    networks:
+      microservices_network:
+        ipv4_address: 172.30.0.12
+    restart: unless-stopped
+
+volumes:
+  auth_db_data:
+  pgadmin_data:
+  auth_logs:
+  nginx_logs:

@@ -1,0 +1,72 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+  BANNED
+}
+
+enum DeviceType {
+  WEB
+  MOBILE_IOS
+  MOBILE_ANDROID
+  DESKTOP
+  TABLET
+  API
+}
+
+enum DeviceStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum DeviceTrustLevel {
+  TRUSTED
+  UNVERIFIED
+  SUSPICIOUS
+  BLOCKED
+}
+
+enum LocationChangeType {
+  COUNTRY
+  REGION
+  CITY
+}
+
+enum AccountProvider {
+  LOCAL
+  GOOGLE
+  GITHUB
+  FACEBOOK
+  APPLE
+}
+
+enum UserType {
+  INDIVIDUAL
+  CORPORATE
+}
+
+enum BillingStatus {
+  GOOD_STANDING
+  PAST_DUE
+  DELINQUENT
+  SUSPENDED
+}
